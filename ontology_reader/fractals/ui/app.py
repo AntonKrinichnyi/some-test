@@ -32,57 +32,73 @@ class FractalApp(ctk.CTk):
 
     # ---------- UI ----------
     def _build_ui(self) -> None:
-        self.columnconfigure(1, weight=1)
-        self.rowconfigure(0, weight=1)
+        self.columnconfigure(0, weight=1)
+        self.rowconfigure(1, weight=1)
 
-        side = ctk.CTkFrame(self, fg_color="transparent", width=340)
-        side.grid(row=0, column=0, sticky="ns", padx=(16, 8), pady=(16, 8))
-        side.grid_propagate(False)
-        side.rowconfigure(2, weight=1)
-        side.columnconfigure(0, weight=1)
+        self._build_header().grid(row=0, column=0, sticky="ew", padx=18, pady=(16, 10))
 
-        self._build_controls(side).grid(row=0, column=0, sticky="ew", pady=(0, 10))
-        self.info = InfoPanel(side)
-        self.info.grid(row=1, column=0, sticky="ew", pady=(0, 10))
-        self.chain_panel = ChainPanel(side)
-        self.chain_panel.grid(row=2, column=0, sticky="nsew")
+        body = ctk.CTkFrame(self, fg_color="transparent")
+        body.grid(row=1, column=0, sticky="nsew", padx=18)
+        body.columnconfigure(0, weight=1)
+        body.rowconfigure(0, weight=1)
 
-        self.canvas_panel = CanvasPanel(self)
-        self.canvas_panel.grid(row=0, column=1, sticky="nsew", padx=(8, 16), pady=(16, 8))
+        self.canvas_panel = CanvasPanel(body)
+        self.canvas_panel.grid(row=0, column=0, sticky="nsew", padx=(0, 12))
+
+        inspector = ctk.CTkFrame(body, fg_color="transparent", width=330)
+        inspector.grid(row=0, column=1, sticky="ns")
+        inspector.grid_propagate(False)
+        inspector.columnconfigure(0, weight=1)
+        inspector.rowconfigure(1, weight=1)
+        self.info = InfoPanel(inspector)
+        self.info.grid(row=0, column=0, sticky="ew", pady=(0, 12))
+        self.chain_panel = ChainPanel(inspector)
+        self.chain_panel.grid(row=1, column=0, sticky="nsew")
 
         self.status = StatusBar(self)
-        self.status.grid(row=1, column=0, columnspan=2, sticky="ew", padx=16, pady=(0, 16))
+        self.status.grid(row=2, column=0, sticky="ew", padx=18, pady=(12, 16))
 
-    def _build_controls(self, parent) -> ctk.CTkFrame:
-        card = ctk.CTkFrame(parent, fg_color=theme.CARD, corner_radius=14)
-        ctk.CTkLabel(card, text="Фрактали · онтологія", font=theme.font(17, "bold"),
-                     anchor="w").pack(fill="x", padx=14, pady=(14, 2))
-        ctk.CTkLabel(card, text="L-системи за екземплярами OWL", text_color=theme.MUTED,
-                     font=theme.font(12), anchor="w").pack(fill="x", padx=14, pady=(0, 10))
+    def _build_header(self) -> ctk.CTkFrame:
+        bar = ctk.CTkFrame(self, fg_color=theme.PANEL, corner_radius=26,
+                           border_width=1, border_color=theme.BORDER)
+        ctk.CTkLabel(bar, text="◬", font=theme.font(26, "bold"),
+                     text_color=theme.ACCENT).pack(side="left", padx=(20, 8), pady=12)
+        titles = ctk.CTkFrame(bar, fg_color="transparent")
+        titles.pack(side="left", padx=(0, 18))
+        ctk.CTkLabel(titles, text="Fractal Lab", font=theme.font(17, "bold"),
+                     text_color=theme.TEXT, anchor="w").pack(fill="x")
+        ctk.CTkLabel(titles, text="L-системи з онтології OWL", font=theme.font(11),
+                     text_color=theme.MUTED, anchor="w").pack(fill="x")
 
-        def button(text, cmd, primary=False):
+        def pill(text, cmd, primary=False):
             b = ctk.CTkButton(
-                card, text=text, command=cmd, height=36, corner_radius=10,
-                font=theme.font(13, "bold" if primary else "normal"),
-                fg_color=theme.ACCENT if primary else ("#e2e8f0", "#334155"),
-                hover_color=theme.ACCENT_HOVER if primary else ("#cbd5e1", "#475569"),
-                text_color="white" if primary else ("#0f172a", "#e2e8f0"),
+                bar, text=text, command=cmd, height=38, corner_radius=19,
+                font=theme.font(13, "bold"),
+                fg_color=theme.ACCENT if primary else theme.PANEL_ALT,
+                hover_color=theme.ACCENT_HOVER if primary else theme.BORDER,
+                text_color="white" if primary else theme.TEXT,
+                border_width=0 if primary else 1, border_color=theme.BORDER,
             )
-            b.pack(fill="x", padx=14, pady=4)
+            b.pack(side="left", padx=4)
             return b
 
-        button("📂  Завантажити онтологію", self.on_load_file)
-        self.combo = ctk.CTkOptionMenu(card, values=[""], command=lambda _v: self.on_select(),
-                                       height=36, corner_radius=10, dynamic_resizing=False)
-        self.combo.pack(fill="x", padx=14, pady=4)
-        button("Вивести ланцюжок", self.on_derive)
-        button("▶  Побудувати на полотні", self.on_draw, primary=True)
+        pill("⤒  Онтологія", self.on_load_file)
+        self.combo = ctk.CTkOptionMenu(
+            bar, values=[""], command=lambda _v: self.on_select(), height=38, width=210,
+            corner_radius=19, dynamic_resizing=False, fg_color=theme.PANEL_ALT,
+            button_color=theme.BORDER, button_hover_color=theme.ACCENT,
+            text_color=theme.TEXT, font=theme.font(13))
+        self.combo.pack(side="left", padx=4)
+        pill("Вивести ланцюжок", self.on_derive)
+        pill("▶  Побудувати", self.on_draw, primary=True)
 
         self.mode = ctk.CTkSegmentedButton(
-            card, values=["Системна", "Світла", "Темна"], command=self._set_mode)
-        self.mode.set("Системна")
-        self.mode.pack(fill="x", padx=14, pady=(8, 14))
-        return card
+            bar, values=["Системна", "Світла", "Темна"], command=self._set_mode,
+            selected_color=theme.ACCENT, selected_hover_color=theme.ACCENT_HOVER,
+            unselected_color=theme.PANEL_ALT, text_color=theme.TEXT, corner_radius=16)
+        self.mode.set("Темна")
+        self.mode.pack(side="right", padx=18)
+        return bar
 
     def _set_mode(self, label: str) -> None:
         ctk.set_appearance_mode({"Системна": "system", "Світла": "light", "Темна": "dark"}[label])
@@ -114,7 +130,7 @@ class FractalApp(ctk.CTk):
             self.specs = self.reader.load_from_file(path)
             self.current_chain = ""
             self.chain_panel.clear()
-            self.canvas_panel.canvas.delete("all")
+            self.canvas_panel.clear()
             self._refresh_specs()
             self.status.show(f"Файл завантажено ({path}). Знайдено екземплярів: {len(self.specs)}.")
         except OntologyError as exc:

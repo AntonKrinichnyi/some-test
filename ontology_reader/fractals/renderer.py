@@ -14,7 +14,7 @@ class CanvasFractalRenderer:
     PAD = 40.0
 
     def render(self, canvas: tk.Canvas, spec: FractalSpec, chain: str) -> int:
-        canvas.delete("all")
+        canvas.delete("fractal")
         width = max(canvas.winfo_width(), 400)
         height = max(canvas.winfo_height(), 300)
 
@@ -38,7 +38,7 @@ class CanvasFractalRenderer:
                 x1 * scale + off_x, y1 * scale + off_y,
                 x2 * scale + off_x, y2 * scale + off_y,
                 fill=spec.style.color, width=spec.style.thickness,
-                dash=dash, capstyle=tk.ROUND,
+                dash=dash, capstyle=tk.ROUND, tags="fractal",
             )
         return len(segments)
 
